@@ -1,0 +1,8 @@
+.env
+private.pem
+venv/
+__pycache__/
+.env.vercel
+.vercel
+architecture-link.txt
+*.pdf

@@ -1,0 +1,5 @@
+.env
+.env.example
+private.pem
+__pycache__/
+.env.vercel

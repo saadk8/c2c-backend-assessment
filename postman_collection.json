@@ -1,0 +1,205 @@
+{
+  "info": {
+    "name": "C2C Assessment - Macepook / Pinstagram / Cloud",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "c_url", "value": "http://127.0.0.1:5100" },
+    { "key": "x_url", "value": "http://127.0.0.1:5101" },
+    { "key": "y_url", "value": "http://127.0.0.1:5102" },
+    { "key": "token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "x_post_id", "value": "" },
+    { "key": "y_post_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Cloud (C)",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{c_url}}/api/v1/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"saad@test.com\",\n  \"username\": \"saad\",\n  \"password\": \"pass123\"\n}" }
+          }
+        },
+        {
+          "name": "Login (saves token)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": [
+              "const d = pm.response.json().data;",
+              "if (d) { pm.collectionVariables.set('token', d.access_token); pm.collectionVariables.set('refresh_token', d.refresh_token); }"
+            ] }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{c_url}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"saad@test.com\",\n  \"password\": \"pass123\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh token",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const d = pm.response.json().data;", "if (d) pm.collectionVariables.set('token', d.access_token);"] }
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{c_url}}/api/v1/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}" }
+          }
+        },
+        { "name": "Me", "request": { "method": "GET", "url": "{{c_url}}/api/v1/users/me" } },
+        { "name": "Public key", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{c_url}}/api/v1/auth/public-key" } },
+        { "name": "Audit log (my cross-platform actions)", "request": { "method": "GET", "url": "{{c_url}}/api/v1/audit-log" } }
+      ]
+    },
+    {
+      "name": "2. Macepook (X)",
+      "item": [
+        { "name": "Seed mock data", "request": { "method": "POST", "url": "{{x_url}}/api/v1/dev/seed" } },
+        {
+          "name": "List posts (saves first id)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const d = pm.response.json().data;", "if (d && d.length) pm.collectionVariables.set('x_post_id', d[0].id);"] }
+          }],
+          "request": { "method": "GET", "url": "{{x_url}}/api/v1/posts" }
+        },
+        {
+          "name": "Create post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{x_url}}/api/v1/posts",
+            "body": { "mode": "raw", "raw": "{\n  \"content\": \"Hello Macepook\"\n}" }
+          }
+        },
+        { "name": "Get post", "request": { "method": "GET", "url": "{{x_url}}/api/v1/posts/{{x_post_id}}" } },
+        { "name": "Like post", "request": { "method": "POST", "url": "{{x_url}}/api/v1/posts/{{x_post_id}}/likes" } },
+        { "name": "Unlike post", "request": { "method": "DELETE", "url": "{{x_url}}/api/v1/posts/{{x_post_id}}/likes" } },
+        { "name": "Get comments", "request": { "method": "GET", "url": "{{x_url}}/api/v1/posts/{{x_post_id}}/comments" } },
+        {
+          "name": "Add comment",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{x_url}}/api/v1/posts/{{x_post_id}}/comments",
+            "body": { "mode": "raw", "raw": "{\n  \"body\": \"Nice post!\"\n}" }
+          }
+        },
+        {
+          "name": "Set reaction",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{x_url}}/api/v1/posts/{{x_post_id}}/reactions",
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"love\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pinstagram (Y)",
+      "item": [
+        { "name": "Seed mock data", "request": { "method": "POST", "url": "{{y_url}}/api/v1/dev/seed" } },
+        {
+          "name": "List posts (saves first id)",
+          "event": [{
+            "listen": "test",
+            "script": { "exec": ["const d = pm.response.json().data;", "if (d && d.length) pm.collectionVariables.set('y_post_id', d[0].id);"] }
+          }],
+          "request": { "method": "GET", "url": "{{y_url}}/api/v1/posts" }
+        },
+        { "name": "Get comments", "request": { "method": "GET", "url": "{{y_url}}/api/v1/posts/{{y_post_id}}/comments" } },
+        { "name": "Get post", "request": { "method": "GET", "url": "{{y_url}}/api/v1/posts/{{y_post_id}}" } }
+      ]
+    },
+    {
+      "name": "4. Cross-platform (X -> C -> Y)",
+      "item": [
+        {
+          "name": "X lists Pinstagram posts",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{x_url}}/api/v1/remote/actions",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"post.list\"\n}" }
+          }
+        },
+        {
+          "name": "X comments on Pinstagram post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{x_url}}/api/v1/remote/actions",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"comment.create\",\n  \"payload\": { \"post_id\": \"{{y_post_id}}\", \"body\": \"Hello from Macepook!\" }\n}" }
+          }
+        },
+        {
+          "name": "X likes Pinstagram post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{x_url}}/api/v1/remote/actions",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"like.create\",\n  \"payload\": { \"post_id\": \"{{y_post_id}}\" }\n}" }
+          }
+        },
+        {
+          "name": "X reacts on Pinstagram post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{x_url}}/api/v1/remote/actions",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"reaction.set\",\n  \"payload\": { \"post_id\": \"{{y_post_id}}\", \"type\": \"wow\" }\n}" }
+          }
+        },
+        {
+          "name": "Y comments on Macepook post (reverse)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{y_url}}/api/v1/remote/actions",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"comment.create\",\n  \"payload\": { \"post_id\": \"{{x_post_id}}\", \"body\": \"Hello from Pinstagram!\" }\n}" }
+          }
+        },
+        {
+          "name": "Not allowed action (expect 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{x_url}}/api/v1/remote/actions",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"post.delete_all\"\n}" }
+          }
+        },
+        {
+          "name": "Call Y internal directly (expect 401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Service-Id", "value": "cloud" }
+            ],
+            "url": "{{y_url}}/internal/v1/actions",
+            "body": { "mode": "raw", "raw": "{\n  \"action\": \"like.create\",\n  \"payload\": { \"post_id\": \"{{y_post_id}}\" }\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}
